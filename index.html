@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday ✨</title>
+  <style>
+    :root {
+      --bg-center: #fffdf4;
+      --bg-edge: #f6e9c4;
+      --brown-dark: #5c4028;
+      --brown-mid: #7a5c43;
+      --brown-soft: #9e8267;
+      --env-base: #f2e2b8;
+      --env-flap: #f7ebd0;
+      --env-side: #e9d6a3;
+      --red-heart: #e60012;
+      --shadow-soft: 0 18px 45px rgba(92, 64, 40, 0.14);
+      --shadow-card: 0 12px 30px rgba(92, 64, 40, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, var(--bg-center) 0%, var(--bg-edge) 100%);
+      color: var(--brown-dark);
+      font-family: "Trebuchet MS", "Nunito", system-ui, -apple-system, sans-serif;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .stage.active {
+      display: flex;
+    }
+
+    .btn-next {
+      margin-top: 18px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1.5px solid #e0cfa9;
+      background: #fffdf8;
+      color: var(--brown-dark);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(92, 64, 40, 0.08);
+    }
+
+    .btn-pill-dark {
+      margin-top: 22px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      border: none;
+      background: var(--brown-mid);
+      color: #fffdf7;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(92, 64, 40, 0.22);
+    }
+
+    /* Stage 1: Heart */
+    #heart-trigger {
+      cursor: pointer;
+      animation: heartbeat 1.6s ease-in-out infinite;
+    }
+
+    #heart-trigger svg {
+      width: 72px;
+      height: 72px;
+      fill: var(--red-heart);
+      filter: drop-shadow(0 8px 18px rgba(230, 0, 18, 0.28));
+      transition: transform 0.9s cubic-bezier(0.7, 0, 0.3, 1);
+    }
+
+    #stage-heart.zooming #heart-trigger {
+      animation: none;
+    }
+
+    #stage-heart.zooming #heart-trigger svg {
+      transform: scale(65);
+    }
+
+    #red-flash {
+      position: fixed;
+      inset: 0;
+      background: var(--red-heart);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.45s ease;
+    }
+
+    #red-flash.show {
+      opacity: 1;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.12); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.08); }
+      70% { transform: scale(1); }
+    }
+
+    /* Stage 2: Envelope */
+    .stage-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      font-weight: 700;
+      color: var(--brown-dark);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .stage-subtitle {
+      font-size: 0.92rem;
+      color: var(--brown-soft);
+      font-style: italic;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(340px, 88vw);
+      height: 220px;
+      cursor: pointer;
+      perspective: 1000px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--env-base);
+      border-radius: 6px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #e7d3a0 0%, #f3e5c0 100%);
+      clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+      z-index: 2;
+    }
+
+    .env-left {
+      position: absolute;
+      inset: 0;
+      background: var(--env-side);
+      clip-path: polygon(0 0, 50% 52%, 0 100%);
+      z-index: 1;
+    }
+
+    .env-right {
+      position: absolute;
+      inset: 0;
+      background: #e5d19b;
+      clip-path: polygon(100% 0, 50% 52%, 100% 100%);
+      z-index: 1;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+    }
+
+    .envelope-wrapper.open .env-flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e63946, #a4161a 75%);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffe1d2;
+      font-size: 18px;
+      transition: transform 0.4s ease, opacity 0.3s ease;
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+    }
+
+    .env-caption {
+      position: absolute;
+      bottom: 22px;
+      width: 100%;
+      text-align: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .env-caption .for-you {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .env-caption .tap-hint {
+      font-size: 0.65rem;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--brown-soft);
+      font-weight: 700;
+    }
+
+    /* Stage 3: Letter */
+    .letter-card {
+      width: min(560px, 92vw);
+      max-height: 82vh;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      padding: 30px 28px 26px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #f0e6d0;
+    }
+
+    .letter-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: transparent;
+      border: none;
+      font-size: 1.3rem;
+      color: var(--brown-soft);
+      cursor: pointer;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #f3ead6;
+      padding-bottom: 12px;
+    }
+
+    .letter-header h2 {
+      font-family: Georgia, serif;
+      font-size: 1.55rem;
+    }
+
+    .letter-header p {
+      font-size: 0.85rem;
+      color: var(--brown-soft);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .letter-body {
+      overflow-y: auto;
+      padding-right: 6px;
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: #4f3a27;
+      min-height: 160px;
+      max-height: 48vh;
+    }
+
+    .letter-body p {
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--brown-dark);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink 0.75s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .letter-footer {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    #btn-letter-next {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #btn-letter-next.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Stage 4: Cake */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    #slice-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .cake-area {
+      position: relative;
+      width: 300px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: crosshair;
+      touch-action: none;
+      z-index: 16;
+    }
+
+    .pixel-cake {
+      width: 250px;
+      height: auto;
+      filter: drop-shadow(0 14px 24px rgba(92, 64, 40, 0.14));
+    }
+
+    .floating-heart-cake {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      font-size: 36px;
+      opacity: 0;
+      transition: transform 0.5s ease, opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .floating-heart-cake.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.1);
+    }
+
+    .progress-ring-wrap {
+      margin-top: 10px;
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-ring-wrap.hidden {
+      display: none;
+    }
+
+    .progress-ring svg {
+      transform: rotate(-90deg);
+      width: 58px;
+      height: 58px;
+    }
+
+    .progress-ring-text {
+      position: absolute;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    #btn-cake-next {
+      display: none;
+    }
+
+    #btn-cake-next.show {
+      display: inline-block;
+    }
+
+    /* Stages 5-7: Lock */
+    .lock-svg {
+      width: 84px;
+      height: 84px;
+      cursor: pointer;
+    }
+
+    .lock-hint, .unlocked-title {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: var(--brown-mid);
+      font-weight: 600;
+    }
+
+    .unlocked-sub {
+      font-size: 0.86rem;
+      color: var(--brown-soft);
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    .passcode-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .passcode-display {
+      height: 30px;
+      margin: 14px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--brown-soft);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--brown-dark);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      gap: 12px;
+    }
+
+    .key-btn {
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid #eadcc0;
+      background: #fffdf8;
+      color: var(--brown-dark);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Stage 8: Memories */
+    .memories-container {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.memories-carousel {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 16px 24px 24px;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  cursor: grab;
+  scrollbar-width: none;
+}
+
+.memories-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.memories-carousel.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.memory-card {
+  flex: 0 0 min(280px, 78vw);
+  height: min(320px, 72vh);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fffdf8;
+  box-shadow: var(--shadow-card);
+  border: 4px solid #fffdf8;
+  scroll-snap-align: center;
+}
+
+.memory-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.carousel-controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+  </style>
+</head>
+<body>
+  <div id="red-flash"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <canvas id="slice-canvas"></canvas>
+
+  <!-- Stage 1 -->
+  <section id="stage-heart" class="stage active">
+    <div id="heart-trigger" title="Tap the heart">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Stage 2 -->
+  <section id="stage-envelope" class="stage">
+    <h1 class="stage-title">A Letter, Just For You</h1>
+    <p class="stage-subtitle">Tap the envelope to unseal</p>
+    <div class="envelope-wrapper" id="envelope-trigger">
+      <div class="envelope">
+        <div class="env-left"></div>
+        <div class="env-right"></div>
+        <div class="env-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="wax-seal">❤</div>
+        <div class="env-caption">
+          <div class="for-you">For You, My Cutie</div>
+          <div class="tap-hint">TAP TO UNSEAL ♡</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stage 3 -->
+  <section id="stage-letter" class="stage">
+    <div class="letter-card">
+      <button class="letter-close" id="btn-letter-close" title="Close">×</button>
+      <div class="letter-header">
+        <h2>Happy Birthday ✨</h2>
+        <p>Just for you ♡</p>
+      </div>
+      <div class="letter-body" id="letter-body"></div>
+      <div class="letter-footer">
+        <button class="btn-next" id="btn-letter-next">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stage 4 -->
+  <section id="stage-cake" class="stage">
+    <h1 class="stage-title" id="cake-title">Swipe to Cut the Cake! 🎂</h1>
+    <p class="stage-subtitle" id="cake-subtitle">Drag your finger/cursor to slice</p>
+    <div class="cake-area" id="cake-area">
+      <div class="floating-heart-cake" id="cake-heart">💖</div>
+      <svg class="pixel-cake" id="pixel-cake-svg" viewBox="0 0 120 100">
+        <ellipse cx="60" cy="84" rx="52" ry="12" fill="#f7e7c1" stroke="#7c5233" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <rect x="20" y="60" width="80" height="22" rx="6" fill="#ff9f68" stroke="#6c4327" stroke-width="2.5"/>
+        <rect x="22" y="42" width="76" height="24" rx="7" fill="#ffb37e" stroke="#6c4327" stroke-width="2.5"/>
+        <circle cx="32" cy="40" r="5" fill="#ff924c" stroke="#6c4327" stroke-width="1.8"/>
+        <circle cx="48" cy="39" r="5" fill="#ff924c" stroke="#6c4327" stroke-width="1.8"/>
+        <circle cx="64" cy="40" r="5" fill="#ff924c" stroke="#6c4327" stroke-width="1.8"/>
+        <circle cx="80" cy="39" r="5" fill="#ff924c" stroke="#6c4327" stroke-width="1.8"/>
+        <rect x="38" y="18" width="6" height="22" rx="1.5" fill="#ffe8c2" stroke="#6c4327" stroke-width="2"/>
+        <rect x="57" y="14" width="6" height="25" rx="1.5" fill="#ffe8c2" stroke="#6c4327" stroke-width="2"/>
+        <rect x="76" y="18" width="6" height="22" rx="1.5" fill="#ffe8c2" stroke="#6c4327" stroke-width="2"/>
+        <circle cx="41" cy="13" r="4" fill="#ffb703"/>
+        <circle cx="60" cy="9" r="4.5" fill="#ffb703"/>
+        <circle cx="79" cy="13" r="4" fill="#ffb703"/>
+      </svg>
+    </div>
+    <div class="progress-ring-wrap" id="progress-ring-wrap">
+      <div class="progress-ring">
+        <svg viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="24" fill="none" stroke="#eadcc0" stroke-width="4.5" />
+          <circle id="progress-circle" cx="30" cy="30" r="24" fill="none" stroke="#8b6642" stroke-width="4.5"
+                  stroke-dasharray="150.79" stroke-dashoffset="150.79" stroke-linecap="round" />
+        </svg>
+      </div>
+      <span class="progress-ring-text" id="progress-text">0%</span>
+    </div>
+    <button class="btn-next" id="btn-cake-next">Next →</button>
+  </section>
+
+  <!-- Stage 5 -->
+  <section id="stage-lock-intro" class="stage">
+    <svg class="lock-svg" id="lock-intro-trigger" viewBox="0 0 64 64">
+      <path d="M22 28 V18 A10 10 0 0 1 42 18 V28" fill="none" stroke="#9b7b56" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M32 58 C12 45 8 34 8 26 A12 12 0 0 1 32 23 A12 12 0 0 1 56 26 C56 34 52 45 32 58 Z"
+            fill="#f7be8b" stroke="#8c5830" stroke-width="3"/>
+      <circle cx="32" cy="35" r="4" fill="#6c3f21"/>
+      <rect x="30" y="37" width="4" height="7" rx="1.5" fill="#6c3f21"/>
+    </svg>
+    <p class="lock-hint">Tap the lock to continue ✨</p>
+  </section>
+
+  <!-- Stage 6 -->
+  <section id="stage-passcode" class="stage">
+    <svg class="lock-svg" style="width:68px;height:68px;" viewBox="0 0 64 64">
+      <path d="M22 28 V18 A10 10 0 0 1 42 18 V28" fill="none" stroke="#9b7b56" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M32 58 C12 45 8 34 8 26 A12 12 0 0 1 32 23 A12 12 0 0 1 56 26 C56 34 52 45 32 58 Z"
+            fill="#f7be8b" stroke="#8c5830" stroke-width="3"/>
+      <circle cx="32" cy="35" r="4" fill="#6c3f21"/>
+      <rect x="30" y="37" width="4" height="7" rx="1.5" fill="#6c3f21"/>
+    </svg>
+    <div class="passcode-title">Enter DOB To Unlock The Memories</div>
+    <div class="passcode-display" id="passcode-display">Enter Code</div>
+    <div class="keypad">
+      <button class="key-btn" data-key="1">1</button>
+      <button class="key-btn" data-key="2">2</button>
+      <button class="key-btn" data-key="3">3</button>
+      <button class="key-btn" data-key="4">4</button>
+      <button class="key-btn" data-key="5">5</button>
+      <button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="7">7</button>
+      <button class="key-btn" data-key="8">8</button>
+      <button class="key-btn" data-key="9">9</button>
+      <button class="key-btn" data-key="del">⌫</button>
+      <button class="key-btn" data-key="0">0</button>
+      <button class="key-btn" data-key="clear">C</button>
+    </div>
+  </section>
+
+  <!-- Stage 7 -->
+  <section id="stage-unlocked" class="stage">
+    <svg class="lock-svg" viewBox="0 0 64 64">
+      <path d="M22 28 V14 A10 10 0 0 1 42 14 V18" fill="none" stroke="#9b7b56" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M32 58 C12 45 8 34 8 26 A12 12 0 0 1 32 23 A12 12 0 0 1 56 26 C56 34 52 45 32 58 Z"
+            fill="#f7be8b" stroke="#8c5830" stroke-width="3"/>
+      <circle cx="32" cy="35" r="4" fill="#6c3f21"/>
+      <rect x="30" y="37" width="4" height="7" rx="1.5" fill="#6c3f21"/>
+    </svg>
+    <div class="unlocked-title">Correct Passkey ✨</div>
+    <div class="unlocked-sub">Here Your Memories Await...</div>
+    <button class="btn-pill-dark" id="btn-view-memories">View Memories</button>
+  </section>
+
+  <!-- Stage 8 -->
+  <section id="stage-memories" class="stage">
+    <div class="memories-container">
+      <h1 class="stage-title">Special Memories</h1>
+      <p class="stage-subtitle">Swipe for more →</p>
+  
+      <div class="memories-carousel" id="memories-carousel">
+        <div class="memory-card"><img src="1.jpeg" alt="Memory 1" /></div>
+        <div class="memory-card"><img src="2.jpeg" alt="Memory 2" /></div>
+        <div class="memory-card"><img src="3.jpeg" alt="Memory 3" /></div>
+        <div class="memory-card"><img src="4.jpeg" alt="Memory 4" /></div>
+      </div>
+  
+      <div class="carousel-controls">
+        <button class="btn-next" id="btn-prev-memory" type="button">← Prev</button>
+        <button class="btn-next" id="btn-next-memory" type="button">Next →</button>
+      </div>
+  
+      <button class="btn-next" id="btn-restart" type="button">Restart</button>
+    </div>
+  </section>
+
+  <script>
+    const SECRET_PASSCODE = "1234";
+    const LETTER_LINES = [
+      "Happiest birthday gurl!🎂🧸",
+      "I pray you achieve all your dreams, stay happy, and keep smiling the way you do..",
+      "because that smile is my favorite thing🫶",
+      "Everyday is your day because you are the main character.. and YOU KNOW IT😌",
+      "Let's share unlimited laughs, love, fights, and happiness🫂💙",
+      "I love you forever and ever and ever",
+      "Thank you for being my partner in every sense, happy 18th Girl🤭💞",
+      "I love you ❤️🫂"
+    ];
+
+    const stages = document.querySelectorAll(".stage");
+    function goToStage(id) {
+      stages.forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // Stage 1
+    const stageHeart = document.getElementById("stage-heart");
+    const redFlash = document.getElementById("red-flash");
+    document.getElementById("heart-trigger").addEventListener("click", () => {
+      stageHeart.classList.add("zooming");
+      setTimeout(() => redFlash.classList.add("show"), 450);
+      setTimeout(() => {
+        goToStage("stage-envelope");
+        redFlash.classList.remove("show");
+        setTimeout(() => stageHeart.classList.remove("zooming"), 500);
+      }, 950);
+    });
+
+    // Stage 2
+    const env = document.getElementById("envelope-trigger");
+    env.addEventListener("click", () => {
+      env.classList.add("open");
+      setTimeout(() => {
+        goToStage("stage-letter");
+        startTypewriter();
+      }, 900);
+    });
+
+    // Stage 3
+    const letterBody = document.getElementById("letter-body");
+    const btnLetterNext = document.getElementById("btn-letter-next");
+    let typingTimer = null;
+
+    function startTypewriter() {
+      clearTimeout(typingTimer);
+      letterBody.innerHTML = "";
+      btnLetterNext.classList.remove("visible");
+      let lineIdx = 0, charIdx = 0;
+      let p = document.createElement("p");
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      letterBody.appendChild(p);
+      p.appendChild(cursor);
+
+      function step() {
+        if (lineIdx >= LETTER_LINES.length) {
+          cursor.remove();
+          btnLetterNext.classList.add("visible");
+          return;
+        }
+        const line = LETTER_LINES[lineIdx];
+        if (charIdx < line.length) {
+          cursor.insertAdjacentText("beforebegin", line[charIdx++]);
+          letterBody.scrollTop = letterBody.scrollHeight;
+          typingTimer = setTimeout(step, 30);
+        } else {
+          lineIdx++;
+          charIdx = 0;
+          if (lineIdx < LETTER_LINES.length) {
+            p = document.createElement("p");
+            letterBody.appendChild(p);
+            p.appendChild(cursor);
+          }
+          typingTimer = setTimeout(step, 240);
+        }
+      }
+      step();
+    }
+
+    document.getElementById("btn-letter-next").addEventListener("click", () => goToStage("stage-cake"));
+    document.getElementById("btn-letter-close").addEventListener("click", () => goToStage("stage-cake"));
+
+    // Stage 4
+    const cakeArea = document.getElementById("cake-area");
+    const sliceCanvas = document.getElementById("slice-canvas");
+    const sliceCtx = sliceCanvas.getContext("2d");
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    const progressCircle = document.getElementById("progress-circle");
+    const progressText = document.getElementById("progress-text");
+    const CIRC = 150.79;
+
+    function resize() {
+      sliceCanvas.width = confettiCanvas.width = window.innerWidth;
+      sliceCanvas.height = confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    let slicing = false, progress = 0, cut = false, lastPos = null, trail = [], confetti = [], confRunning = false;
+
+    function setProgress(v) {
+      progress = Math.min(100, v);
+      progressCircle.style.strokeDashoffset = CIRC - (progress / 100) * CIRC;
+      progressText.textContent = `${Math.round(progress)}%`;
+      if (progress >= 100 && !cut) {
+        cut = true;
+        slicing = false;
+        document.getElementById("cake-title").textContent = "Happy Birthday, My Girl!";
+        document.getElementById("cake-subtitle").textContent = "";
+        document.getElementById("progress-ring-wrap").classList.add("hidden");
+        document.getElementById("cake-heart").classList.add("show");
+        document.getElementById("btn-cake-next").classList.add("show");
+        confetti = Array.from({ length: 130 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: Math.random() * -200,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 5 + 3,
+          c: ["#5c4028", "#8b6642", "#d4a373", "#f4a261", "#e76f51", "#c92a2a"][Math.floor(Math.random() * 6)],
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: Math.random() * 3.5 + 2
+        }));
+        if (!confRunning) {
+          confRunning = true;
+          (function drawConf() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confetti.forEach((p) => {
+              p.x += p.vx;
+              p.y += p.vy;
+              confettiCtx.fillStyle = p.c;
+              confettiCtx.fillRect(p.x, p.y, p.w, p.h);
+            });
+            confetti = confetti.filter((p) => p.y < confettiCanvas.height + 20);
+            if (confetti.length) requestAnimationFrame(drawConf);
+            else confRunning = false;
+          })();
+        }
+      }
+    }
+
+    function pt(e) {
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX, y: t.clientY };
+    }
+
+    cakeArea.addEventListener("mousedown", (e) => { if (!cut) { slicing = true; lastPos = pt(e); } });
+    cakeArea.addEventListener("touchstart", (e) => { if (!cut) { slicing = true; lastPos = pt(e); } }, { passive: true });
+    window.addEventListener("mouseup", () => (slicing = false));
+    window.addEventListener("touchend", () => (slicing = false));
+
+    function onMove(e) {
+      if (!slicing || cut) return;
+      const p = pt(e);
+      if (lastPos) {
+        trail.push({ x1: lastPos.x, y1: lastPos.y, x2: p.x, y2: p.y, a: 1 });
+        setProgress(progress + Math.hypot(p.x - lastPos.x, p.y - lastPos.y) * 0.28);
+      }
+      lastPos = p;
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("touchmove", onMove, { passive: true });
+
+    (function drawTrail() {
+      sliceCtx.clearRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const s = trail[i];
+        sliceCtx.beginPath();
+        sliceCtx.moveTo(s.x1, s.y1);
+        sliceCtx.lineTo(s.x2, s.y2);
+        sliceCtx.strokeStyle = `rgba(110,72,42,${s.a})`;
+        sliceCtx.lineWidth = 4 * s.a;
+        sliceCtx.stroke();
+        s.a -= 0.05;
+        if (s.a <= 0) trail.splice(i, 1);
+      }
+      requestAnimationFrame(drawTrail);
+    })();
+
+    document.getElementById("btn-cake-next").addEventListener("click", () => goToStage("stage-lock-intro"));
+
+    // Stages 5-7
+    document.getElementById("lock-intro-trigger").addEventListener("click", () => goToStage("stage-passcode"));
+    let code = "";
+    const display = document.getElementById("passcode-display");
+    function renderDots() {
+      display.innerHTML = code.length ? code.split("").map(() => '<span class="dot"></span>').join("") : "Enter Code";
+    }
+    document.querySelectorAll(".key-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const k = b.dataset.key;
+        if (k === "clear") code = "";
+        else if (k === "del") code = code.slice(0, -1);
+        else if (code.length < 4) code += k;
+        renderDots();
+        if (code.length === 4) {
+          if (code === SECRET_PASSCODE) setTimeout(() => goToStage("stage-unlocked"), 200);
+          else {
+            display.textContent = "Wrong code, try again";
+            code = "";
+            setTimeout(renderDots, 900);
+          }
+        }
+      });
+    });
+
+    document.getElementById("btn-view-memories").addEventListener("click", () => goToStage("stage-memories"));
+
+    // Stage 8
+    const carousel = document.getElementById("memories-carousel");
+let pointerDown = false;
+let dragStartX = 0;
+let dragStartScroll = 0;
+
+carousel.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  pointerDown = true;
+  dragStartX = e.clientX;
+  dragStartScroll = carousel.scrollLeft;
+  carousel.classList.add("dragging");
+  carousel.setPointerCapture(e.pointerId);
+});
+
+carousel.addEventListener("pointermove", (e) => {
+  if (!pointerDown) return;
+  const delta = e.clientX - dragStartX;
+  carousel.scrollLeft = dragStartScroll - delta * 1.25;
+});
+
+function stopDragging(e) {
+  if (!pointerDown) return;
+  pointerDown = false;
+  carousel.classList.remove("dragging");
+  if (e && carousel.hasPointerCapture(e.pointerId)) {
+    carousel.releasePointerCapture(e.pointerId);
+  }
+}
+
+carousel.addEventListener("pointerup", stopDragging);
+carousel.addEventListener("pointercancel", stopDragging);
+
+const stepSize = () => Math.max(240, carousel.clientWidth * 0.75);
+
+document.getElementById("btn-prev-memory").addEventListener("click", () => {
+  carousel.scrollBy({ left: -stepSize(), behavior: "smooth" });
+});
+
+document.getElementById("btn-next-memory").addEventListener("click", () => {
+  carousel.scrollBy({ left: stepSize(), behavior: "smooth" });
+});
+  </script>
+</body>
+</html>
